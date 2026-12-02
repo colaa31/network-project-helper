@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>现场勘点 | 网络与安防规划</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">⌁</span><div><strong>现场勘点</strong><small>网络与安防规划</small></div></div>
+    <div class="project-title"><input id="projectName" aria-label="项目名称" value="未命名项目"><span id="saveStatus">已保存在本机</span></div>
+    <div class="top-actions"><button id="importProject" class="button">导入项目</button><button id="exportProject" class="button">导出项目</button><button id="print" class="button primary">打印方案</button></div>
+  </header>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="sidebar-head"><span>规划工具</span><span class="tiny">DESIGN</span></div>
+      <div class="tool-list" id="tools">
+        <button class="tool active" data-tool="select"><span class="tool-icon">↖</span><span><b>选择与移动</b><small>选择、拖动设备</small></span></button>
+        <button class="tool" data-tool="calibrate"><span class="tool-icon">⌁</span><span><b>比例标定</b><small>设置图纸实际尺寸</small></span></button>
+        <button class="tool" data-tool="measure"><span class="tool-icon">↔</span><span><b>距离测量</b><small>测量图纸上的距离</small></span></button>
+        <div class="group-label">添加设备</div>
+        <button class="tool" data-tool="ap"><span class="tool-icon ap-color">◉</span><span><b>Wi-Fi AP</b><small>无线覆盖点位</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="camera"><span class="tool-icon camera-color">◈</span><span><b>摄像头</b><small>监控视野范围</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="switch"><span class="tool-icon switch-color">▣</span><span><b>交换机</b><small>网络连接节点</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="cabinet"><span class="tool-icon cabinet-color">▤</span><span><b>机柜</b><small>设备安装位置</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="core"><span class="tool-icon core-color">▣</span><span><b>核心交换机</b><small>网络核心节点</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="aggregation"><span class="tool-icon aggregation-color">▣</span><span><b>汇聚交换机</b><small>网络汇聚节点</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="poe"><span class="tool-icon poe-color">▣</span><span><b>PoE 供电交换机</b><small>接入与供电节点</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="pc"><span class="tool-icon pc-color">▣</span><span><b>PC 电脑</b><small>终端设备</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="server"><span class="tool-icon server-color">▤</span><span><b>服务器</b><small>业务与存储设备</small></span><span class="plus">+</span></button>
+        <button class="tool" data-tool="nvr"><span class="tool-icon nvr-color">▣</span><span><b>NVR 录像机</b><small>视频录像设备</small></span><span class="plus">+</span></button>
+        <div class="group-label">线路规划</div>
+        <button class="tool" data-tool="cable"><span class="tool-icon cable-color">⌁</span><span><b>绘制网线</b><small>设备、拐点、设备</small></span></button>
+        <button class="tool" data-tool="fiber"><span class="tool-icon fiber-color">⌁</span><span><b>绘制光纤</b><small>设备、拐点、设备</small></span></button>
+      </div>
+      <div class="sidebar-bottom"><div class="legend-title">图层显示</div><label><input type="checkbox" id="showCoverage" checked> 覆盖范围</label><label><input type="checkbox" id="showCables" checked> 网线线路</label><label><input type="checkbox" id="showFibers" checked> 光纤线路</label><label><input type="checkbox" id="showLabels" checked> 设备名称</label></div>
+    </aside>
+    <section class="workspace">
+      <div class="workspace-bar"><div><strong>平面图规划</strong><span class="divider"></span><span id="floorName">默认楼层</span></div><div class="workspace-actions"><button id="uploadButton" class="button">↑ 上传图纸</button><button id="fitButton" class="icon-button" title="适应画布">⊞</button><button id="zoomOut" class="icon-button" title="缩小">−</button><span id="zoomLabel">100%</span><button id="zoomIn" class="icon-button" title="放大">+</button></div></div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="canvas"></canvas>
+        <div class="empty" id="empty"><div class="empty-icon">▧</div><strong>从一张平面图开始</strong><p>上传图纸后，即可标定比例并开始规划</p><button id="emptyUpload" class="button primary">上传平面图</button><small>支持 PNG、JPG、PDF</small></div>
+        <div class="canvas-hint" id="hint">选择工具开始规划</div>
+      </div>
+      <div class="statusbar"><span><i class="status-dot"></i><span id="scaleStatus">尚未标定比例</span></span><span id="cursorStatus">坐标 —</span><span>滚轮缩放 · 按住空格拖动画布</span></div>
+    </section>
+    <aside class="inspector">
+      <div class="panel-heading"><div><span class="eyebrow">PROJECT OVERVIEW</span><h2>项目概览</h2></div><span class="live-dot"></span></div>
+      <div class="stats"><div><span>AP</span><strong id="apCount">0</strong></div><div><span>摄像头</span><strong id="cameraCount">0</strong></div><div><span>交换机</span><strong id="switchCount">0</strong></div><div><span>机柜</span><strong id="cabinetCount">0</strong></div></div>
+      <div class="line-summary"><span>网线总长度 <small>含预留</small></span><strong id="totalLength">— <small>m</small></strong></div>
+      <div class="line-summary fiber-summary"><span>光纤总长度 <small>含预留</small></span><strong id="fiberLength">— <small>m</small></strong></div>
+      <div class="panel-section"><div class="section-head"><h3>属性设置</h3><span id="selectionType">未选择</span></div><div id="properties" class="properties"><div class="nothing"><span>⌖</span><p>选择图纸上的设备或线路<br>查看并编辑属性</p></div></div></div>
+      <div class="panel-section list-section"><div class="section-head"><h3>点位与线路</h3><span id="itemCount">0 项</span></div><div id="itemList" class="item-list"><p class="list-empty">添加设备后将在这里显示</p></div></div>
+      <div class="note">覆盖范围为规划示意，实际效果需现场验证。</div>
+    </aside>
+  </main>
+  <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+  <input id="projectInput" type="file" accept=".json,application/json" hidden>
+  <canvas id="printCanvas" class="print-canvas"></canvas>
+  <style id="printPageStyle"></style>
+  <dialog id="valueDialog"><form method="dialog" id="valueForm"><h2 id="dialogTitle"></h2><p id="dialogDescription"></p><label id="dialogLabel"></label><input id="dialogInput" type="number" min="0.01" step="any" required><div class="dialog-actions"><button value="cancel" class="button" formnovalidate>取消</button><button value="confirm" class="button primary">确认</button></div></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
