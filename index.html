@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand"><span class="brand-icon">⌁</span><div><strong>现场勘点</strong><small>网络与安防规划</small></div></div>
     <div class="project-title"><input id="projectName" aria-label="项目名称" value="未命名项目"><span id="saveStatus">已保存在本机</span></div>
-    <div class="top-actions"><button id="importProject" class="button">导入项目</button><button id="exportProject" class="button">导出项目</button><button id="print" class="button primary">打印方案</button></div>
+    <div class="top-actions"><button id="manageProjects" class="button">项目管理</button><button id="importProject" class="button">导入项目</button><button id="exportProject" class="button">导出项目</button><button id="print" class="button primary">打印方案</button></div>
   </header>
   <main class="app">
     <aside class="sidebar">
@@ -19,7 +19,14 @@
         <button class="tool active" data-tool="select"><span class="tool-icon">↖</span><span><b>选择与移动</b><small>选择、拖动设备</small></span></button>
         <button class="tool" data-tool="calibrate"><span class="tool-icon">⌁</span><span><b>比例标定</b><small>设置图纸实际尺寸</small></span></button>
         <button class="tool" data-tool="measure"><span class="tool-icon">↔</span><span><b>距离测量</b><small>测量图纸上的距离</small></span></button>
-        <div class="group-label">添加设备</div>
+        <details class="tool-group">
+        <summary class="group-label">基础形状</summary>
+        <button class="tool" data-tool="rectangle"><span class="tool-icon">□</span><span><b>矩形</b><small>拖动绘制矩形</small></span></button>
+        <button class="tool" data-tool="ellipse"><span class="tool-icon">○</span><span><b>圆形 / 椭圆</b><small>拖动绘制椭圆</small></span></button>
+        <button class="tool" data-tool="text"><span class="tool-icon">T</span><span><b>文字</b><small>点击添加文字</small></span></button>
+        </details>
+        <details class="tool-group">
+        <summary class="group-label">添加设备</summary>
         <button class="tool" data-tool="ap"><span class="tool-icon ap-color">◉</span><span><b>Wi-Fi AP</b><small>无线覆盖点位</small></span><span class="plus">+</span></button>
         <button class="tool" data-tool="camera"><span class="tool-icon camera-color">◈</span><span><b>摄像头</b><small>监控视野范围</small></span><span class="plus">+</span></button>
         <button class="tool" data-tool="switch"><span class="tool-icon switch-color">▣</span><span><b>交换机</b><small>网络连接节点</small></span><span class="plus">+</span></button>
@@ -30,6 +37,7 @@
         <button class="tool" data-tool="pc"><span class="tool-icon pc-color">▣</span><span><b>PC 电脑</b><small>终端设备</small></span><span class="plus">+</span></button>
         <button class="tool" data-tool="server"><span class="tool-icon server-color">▤</span><span><b>服务器</b><small>业务与存储设备</small></span><span class="plus">+</span></button>
         <button class="tool" data-tool="nvr"><span class="tool-icon nvr-color">▣</span><span><b>NVR 录像机</b><small>视频录像设备</small></span><span class="plus">+</span></button>
+        </details>
         <div class="group-label">线路规划</div>
         <button class="tool" data-tool="cable"><span class="tool-icon cable-color">⌁</span><span><b>绘制网线</b><small>设备、拐点、设备</small></span></button>
         <button class="tool" data-tool="fiber"><span class="tool-icon fiber-color">⌁</span><span><b>绘制光纤</b><small>设备、拐点、设备</small></span></button>
@@ -40,7 +48,7 @@
       <div class="workspace-bar"><div><strong>平面图规划</strong><span class="divider"></span><span id="floorName">默认楼层</span></div><div class="workspace-actions"><button id="uploadButton" class="button">↑ 上传图纸</button><button id="fitButton" class="icon-button" title="适应画布">⊞</button><button id="zoomOut" class="icon-button" title="缩小">−</button><span id="zoomLabel">100%</span><button id="zoomIn" class="icon-button" title="放大">+</button></div></div>
       <div class="canvas-wrap" id="canvasWrap">
         <canvas id="canvas"></canvas>
-        <div class="empty" id="empty"><div class="empty-icon">▧</div><strong>从一张平面图开始</strong><p>上传图纸后，即可标定比例并开始规划</p><button id="emptyUpload" class="button primary">上传平面图</button><small>支持 PNG、JPG、PDF</small></div>
+        <div class="empty" id="empty"><div class="empty-icon">▧</div><strong>开始规划</strong><p>选择平面图或使用空白画布</p><div class="empty-actions"><button id="emptyUpload" class="button primary">上传平面图</button><button id="emptyBlank" class="button">使用空白画布</button></div><small>支持 PNG、JPG、PDF</small></div>
         <div class="canvas-hint" id="hint">选择工具开始规划</div>
       </div>
       <div class="statusbar"><span><i class="status-dot"></i><span id="scaleStatus">尚未标定比例</span></span><span id="cursorStatus">坐标 —</span><span>滚轮缩放 · 按住空格拖动画布</span></div>
@@ -60,6 +68,7 @@
   <canvas id="printCanvas" class="print-canvas"></canvas>
   <style id="printPageStyle"></style>
   <dialog id="valueDialog"><form method="dialog" id="valueForm"><h2 id="dialogTitle"></h2><p id="dialogDescription"></p><label id="dialogLabel"></label><input id="dialogInput" type="number" min="0.01" step="any" required><div class="dialog-actions"><button value="cancel" class="button" formnovalidate>取消</button><button value="confirm" class="button primary">确认</button></div></form></dialog>
+  <dialog id="projectsDialog" class="projects-dialog"><div class="projects-head"><h2>项目管理</h2><button id="closeProjects" class="icon-button" title="关闭" aria-label="关闭">×</button></div><div class="projects-toolbar"><span>本机项目</span><button id="newProject" class="button primary">新建项目</button></div><div id="projectsList" class="projects-list"></div></dialog>
   <script src="app.js"></script>
 </body>
 </html>
